@@ -847,7 +847,7 @@
                 doc.setFont("helvetica", "bold");
                 doc.setFontSize(10);
                 doc.setTextColor(30, 41, 59);
-                doc.text(`Grand Total Amount: ₹${grandTotal.toLocaleString('en-IN', {minimumFractionDigits: 2})}`, 192, finalY, { align: "right" });
+                doc.text(`Grand Total Amount: Rs. ${grandTotal.toLocaleString('en-IN', {minimumFractionDigits: 2})}`, 192, finalY, { align: "right" });
                 finalY += 12;
             }
 
