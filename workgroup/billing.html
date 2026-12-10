@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Billing - Adhikari Book Depot</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --border: #d8dee6;
+      --primary: #1e3a8a;
+      --primary-hover: #152b69;
+      --danger: #dc2626;
+      --success: #15803d;
+      --text: #1f2937;
+      --muted: #6b7280;
+    }
+
+    * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+    body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); }
+    .container { max-width: 1250px; margin: 0 auto; }
+
+    .header-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--primary); color: #fff; padding: 14px 20px;
+      border-radius: 8px; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;
+    }
+    .header-bar h2 { margin: 0; font-size: 20px; }
+    .header-actions { display: flex; gap: 8px; }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 8px; padding: 18px; margin-bottom: 18px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .card-title {
+      margin: 0 0 14px 0; font-size: 16px; color: var(--primary);
+      border-bottom: 1px solid var(--border); padding-bottom: 8px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+
+    .form-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px; margin-bottom: 16px;
+    }
+    .field label {
+      display: block; font-size: 12px; font-weight: 600;
+      color: var(--muted); margin-bottom: 5px;
+    }
+    .field input, .field textarea {
+      width: 100%; padding: 8px 10px; border: 1px solid var(--border);
+      border-radius: 6px; font-size: 14px; background: #fff;
+    }
+    .field input:focus, .field textarea:focus {
+      outline: none; border-color: var(--primary);
+    }
+    .field input[readonly] { background: #f3f4f6; font-weight: 600; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td {
+      border: 1px solid var(--border); padding: 7px 8px; text-align: left;
+      vertical-align: middle;
+    }
+    th { background: #f1f5f9; font-weight: 600; color: #334155; white-space: nowrap; }
+    td input {
+      width: 100%; padding: 6px; border: 1px solid #cbd5e1;
+      border-radius: 4px; font-size: 13px;
+    }
+    td input.num { text-align: right; }
+    td input[readonly] { background: #f8fafc; border-color: transparent; font-weight: 600; }
+
+    .btn {
+      padding: 8px 14px; border: none; border-radius: 6px; cursor: pointer;
+      font-size: 13px; font-weight: 600; transition: 0.15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover { opacity: 0.9; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+    .btn-light { background: rgba(255,255,255,0.18); color: #fff; }
+    .btn-sm { padding: 4px 9px; font-size: 12px; }
+
+    .summary-box {
+      display: grid; grid-template-columns: 1.5fr 1fr; gap: 18px;
+      margin-top: 16px; padding-top: 14px; border-top: 2px solid var(--border);
+    }
+    @media (max-width: 768px) { .summary-box { grid-template-columns: 1fr; } }
+
+    .words-box {
+      background: #f8fafc; border: 1px dashed #94a3b8; padding: 10px 12px;
+      border-radius: 6px; font-size: 13px; margin-bottom: 12px;
+    }
+    .words-box strong { color: var(--primary); }
+
+    .totals-panel {
+      background: #f8fafc; border: 1px solid var(--border);
+      border-radius: 6px; padding: 12px 16px;
+    }
+    .total-row {
+      display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 14px;
+    }
+    .total-row.grand {
+      font-size: 18px; font-weight: 700; color: var(--primary);
+      border-top: 1px solid var(--border); padding-top: 8px; margin-top: 8px;
+    }
+    .sign-line {
+      text-align: right; margin-top: 18px; font-weight: 700;
+      font-size: 14px; color: #111827;
+    }
+
+    .form-footer {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 16px; flex-wrap: wrap; gap: 10px;
+    }
+    .status-msg { font-size: 13px; font-weight: 600; }
+    .status-msg.ok { color: var(--success); }
+    .status-msg.err { color: var(--danger); }
+
+    .search-bar { display: flex; gap: 10px; margin-bottom: 12px; }
+    .search-bar input {
+      max-width: 320px; padding: 7px 10px; border: 1px solid var(--border);
+      border-radius: 6px; font-size: 13px; width: 100%;
+    }
+
+    /* ===== PRINT / PDF LETTERHEAD STYLES ===== */
+    #printArea { display: none; }
+
+    @media print {
+      body { background: #fff; padding: 0; margin: 0; }
+      .no-print { display: none !important; }
+      #printArea {
+        display: block !important; width: 100%; color: #000;
+        font-family: 'Segoe UI', Arial, sans-serif; padding: 10px 18px;
+      }
+      .lh-header {
+        text-align: center; border-bottom: 2px solid #000;
+        padding-bottom: 10px; margin-bottom: 12px;
+      }
+      .lh-header h1 { margin: 0; font-size: 24px; letter-spacing: 1px; text-transform: uppercase; }
+      .lh-header p { margin: 3px 0; font-size: 12px; }
+      .lh-meta {
+        display: flex; justify-content: space-between;
+        margin-bottom: 12px; font-size: 13px;
+      }
+      .lh-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 12px; }
+      .lh-table th, .lh-table td { border: 1px solid #000; padding: 6px; }
+      .lh-table th { background: #eee !important; -webkit-print-color-adjust: exact; }
+      .lh-table td.num, .lh-table th.num { text-align: right; }
+      .lh-footer {
+        display: flex; justify-content: space-between; align-items: flex-end;
+        margin-top: 16px; font-size: 13px;
+      }
+      .lh-words { max-width: 65%; }
+      .lh-sign { text-align: right; min-width: 200px; }
+      .lh-sign .for-title { font-weight: 700; margin-bottom: 36px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container no-print">
+  <div class="header-bar">
+    <h2>Adhikari Book Depot — Billing</h2>
+    <div class="header-actions">
+      <button class="btn btn-light" onclick="resetForm()">+ New Bill</button>
+      <button class="btn btn-light" onclick="loadInitData()">Refresh Data</button>
+    </div>
+  </div>
+
+  <!-- BILLING FORM -->
+  <div class="card">
+    <div class="card-title">
+      <span id="formModeTitle">Create New Bill</span>
+      <span id="editBadge" style="display:none; font-size:12px; background:#fef3c7; color:#92400e; padding:3px 8px; border-radius:4px;">Editing Mode</span>
+    </div>
+
+    <div class="form-grid">
+      <div class="field">
+        <label>Bill No.</label>
+        <input type="text" id="billNo" readonly>
+      </div>
+      <div class="field">
+        <label>Bill Date (IST)</label>
+        <input type="date" id="billDate">
+      </div>
+      <div class="field">
+        <label>Customer Name (from Parties)</label>
+        <input type="text" id="customerName" list="customerList" placeholder="Type customer name..." autocomplete="off">
+        <datalist id="customerList"></datalist>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table id="itemsTable">
+        <thead>
+          <tr>
+            <th style="width:38px;">#</th>
+            <th style="width:110px;">Pub. Code</th>
+            <th style="min-width:230px;">Book / Item Name</th>
+            <th style="width:85px;">Class</th>
+            <th style="width:80px;">Qty</th>
+            <th style="width:100px;">Price (₹)</th>
+            <th style="width:85px;">Disc (%)</th>
+            <th style="width:105px;">Disc Amt</th>
+            <th style="width:115px;">Actual Amt</th>
+            <th style="width:55px;">Del</th>
+          </tr>
+        </thead>
+        <tbody id="itemsBody"></tbody>
+      </table>
+    </div>
+
+    <div style="margin-top:10px;">
+      <button type="button" class="btn btn-outline btn-sm" onclick="addItemRow()">+ Add Book Row</button>
+    </div>
+
+    <!-- Shared Publisher Code Datalist -->
+    <datalist id="publisherCodeList"></datalist>
+
+    <div class="summary-box">
+      <div>
+        <div class="words-box">
+          <strong>Amount in Words:</strong> <span id="amountInWords">Zero Rupees Only</span>
+        </div>
+        <div class="field">
+          <label>Remark (Optional)</label>
+          <textarea id="remark" rows="2" placeholder="Any delivery note, payment note, or remark..."></textarea>
+        </div>
+      </div>
+
+      <div class="totals-panel">
+        <div class="total-row">
+          <span>Gross Total:</span>
+          <strong id="grossTotalDisplay">₹0.00</strong>
+        </div>
+        <div class="total-row">
+          <span>Total Discount:</span>
+          <strong id="discTotalDisplay">₹0.00</strong>
+        </div>
+        <div class="total-row grand">
+          <span>Final Amount:</span>
+          <span id="grandTotalDisplay">₹0.00</span>
+        </div>
+        <div class="sign-line">For, Adhikari Book Depot</div>
+      </div>
+    </div>
+
+    <div class="form-footer">
+      <span id="statusMsg" class="status-msg"></span>
+      <div style="display:flex; gap:10px;">
+        <button type="button" class="btn btn-outline" onclick="resetForm()">Clear</button>
+        <button type="button" id="saveBtn" class="btn btn-success" onclick="handleSaveBill()">Save Bill & Update Stock</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SAVED BILLS (CRUD) -->
+  <div class="card">
+    <div class="card-title">Saved Bills</div>
+    <div class="search-bar">
+      <input type="text" id="billSearch" placeholder="Search by Bill No, Customer, or Date..." oninput="renderBillsTable()">
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Bill No</th>
+            <th>Date</th>
+            <th>Customer Name</th>
+            <th>Items</th>
+            <th style="text-align:right;">Final Amount</th>
+            <th>Remark</th>
+            <th style="width:190px;">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="billsTableBody">
+          <tr><td colspan="7" style="text-align:center; color:#6b7280;">Loading bills...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- PRINT / PDF LETTERHEAD LAYOUT -->
+<div id="printArea">
+  <div class="lh-header">
+    <h1>ADHIKARI BOOK DEPOT</h1>
+    <p>Radhapuram, Gooba Garden, Kalyanpur, Kanpur (U.P.)</p>
+    <p><strong>INVOICE / CASH MEMO</strong></p>
+  </div>
+  <div class="lh-meta">
+    <div>
+      <strong>Customer:</strong> <span id="pCustomer"></span>
+    </div>
+    <div style="text-align:right;">
+      <div><strong>Bill No:</strong> <span id="pBillNo"></span></div>
+      <div><strong>Date:</strong> <span id="pBillDate"></span></div>
+    </div>
+  </div>
+  <table class="lh-table">
+    <thead>
+      <tr>
+        <th style="width:35px;">S.No</th>
+        <th>Pub. Code</th>
+        <th>Book / Item Name</th>
+        <th>Class</th>
+        <th class="num">Qty</th>
+        <th class="num">Rate (₹)</th>
+        <th class="num">Disc %</th>
+        <th class="num">Disc Amt</th>
+        <th class="num">Amount (₹)</th>
+      </tr>
+    </thead>
+    <tbody id="pItemsBody"></tbody>
+    <tfoot>
+      <tr>
+        <th colspan="8" class="num">Grand Total (₹)</th>
+        <th class="num" id="pGrandTotal">0.00</th>
+      </tr>
+    </tfoot>
+  </table>
+  <div class="lh-footer">
+    <div class="lh-words">
+      <div><strong>Amount in Words:</strong> <span id="pWords"></span></div>
+      <div id="pRemarkWrap" style="margin-top:6px;"><strong>Remark:</strong> <span id="pRemark"></span></div>
+    </div>
+    <div class="lh-sign">
+      <div class="for-title">For, Adhikari Book Depot</div>
+      <div>Authorised Signatory</div>
+    </div>
+  </div>
+</div>
+<script>
+
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz9mZjnk20AGqwdpqkhAor32FBV1w-cyq-ekxr2ENRxfUIYzr1h2mrArGZaCHtjoEmAag/exec";
+
+  let allParties = [];
+  let allStock = [];
+  let allBills = [];
+  let partyCodeToName = {};
+  let nextBillNo = '';
+  let todayIST = '';
+  let rowCounter = 0;
+
+  window.onload = function () {
+    loadInitData();
+  };
+
+  function setStatus(msg, isError) {
+    const el = document.getElementById('statusMsg');
+    el.textContent = msg || '';
+    el.className = 'status-msg ' + (isError ? 'err' : 'ok');
+  }
+
+  async function loadInitData() {
+    setStatus('Loading data from Google Sheets...', false);
+    try {
+      const response = await fetch(SCRIPT_URL + '?action=getBillingInitData');
+      const res = await response.json();
+      if (res.error) throw new Error(res.error);
+
+      allParties = res.parties || [];
+      allStock = res.stock || [];
+      allBills = res.bills || [];
+      nextBillNo = res.nextBillNo || 'INV-202601';
+      todayIST = res.todayIST || getLocalISTDate();
+
+      partyCodeToName = {};
+      allParties.forEach(p => {
+        if (p.code && p.name) {
+          partyCodeToName[p.code.toUpperCase()] = p.name.toUpperCase();
+        }
+      });
+
+      populateDatalists();
+      resetForm();
+      renderBillsTable();
+      setStatus('Data loaded.', false);
+      setTimeout(() => setStatus('', false), 2000);
+    } catch (err) {
+      setStatus('Load error: ' + err.message, true);
+    }
+  }
+
+  function getLocalISTDate() {
+    const now = new Date();
+    const istOffset = 5.5 * 60 * 60 * 1000;
+    const ist = new Date(now.getTime() + (now.getTimezoneOffset() * 60000) + istOffset);
+    const y = ist.getFullYear();
+    const m = String(ist.getMonth() + 1).padStart(2, '0');
+    const d = String(ist.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  function populateDatalists() {
+    const custList = document.getElementById('customerList');
+    const pubList = document.getElementById('publisherCodeList');
+    custList.innerHTML = '';
+    pubList.innerHTML = '';
+
+    const seenCodes = new Set();
+    allParties.forEach(p => {
+      if (p.name) {
+        const opt = document.createElement('option');
+        opt.value = p.name;
+        custList.appendChild(opt);
+      }
+      if (p.code && !seenCodes.has(p.code.toUpperCase())) {
+        seenCodes.add(p.code.toUpperCase());
+        const optCode = document.createElement('option');
+        optCode.value = p.code;
+        optCode.label = p.name;
+        pubList.appendChild(optCode);
+      }
+    });
+  }
+
+  function addItemRow(prefill) {
+    rowCounter++;
+    const id = rowCounter;
+    const tbody = document.getElementById('itemsBody');
+    const tr = document.createElement('tr');
+    tr.id = 'row_' + id;
+    tr.dataset.rowId = id;
+
+    tr.innerHTML = `
+      <td class="sno" style="text-align:center;"></td>
+      <td>
+        <input type="text" class="pubCode" list="publisherCodeList" placeholder="Code"
+          value="${prefill ? escapeHtml(prefill.publisherCode) : ''}"
+          oninput="onPublisherCodeChange(${id})" autocomplete="off">
+      </td>
+      <td>
+        <input type="text" class="bookName" list="booksList_${id}" placeholder="Select / type book..."
+          value="${prefill ? escapeHtml(prefill.itemName) : ''}"
+          oninput="onBookNameChange(${id})" autocomplete="off">
+        <datalist id="booksList_${id}"></datalist>
+      </td>
+      <td>
+        <input type="text" class="bookClass" placeholder="Class"
+          value="${prefill ? escapeHtml(prefill.bookClass) : ''}">
+      </td>
+      <td>
+        <input type="number" class="qty num" min="1" step="1"
+          value="${prefill ? prefill.qty : 1}" oninput="recalcRow(${id})">
+      </td>
+      <td>
+        <input type="number" class="price num" min="0" step="0.01"
+          value="${prefill ? prefill.price : 0}" oninput="recalcRow(${id})">
+      </td>
+      <td>
+        <input type="number" class="discPct num" min="0" max="100" step="0.01"
+          value="${prefill ? prefill.discountPct : 0}" oninput="recalcRow(${id})">
+      </td>
+      <td>
+        <input type="text" class="discAmt num" readonly value="0.00">
+      </td>
+      <td>
+        <input type="text" class="actualAmt num" readonly value="0.00">
+      </td>
+      <td style="text-align:center;">
+        <button type="button" class="btn btn-danger btn-sm" onclick="removeItemRow(${id})">X</button>
+      </td>
+    `;
+
+    tbody.appendChild(tr);
+    updateRowNumbers();
+
+    if (prefill && prefill.publisherCode) {
+      populateBooksForRow(id, prefill.publisherCode);
+    }
+    recalcRow(id);
+  }
+
+  function removeItemRow(id) {
+    const tr = document.getElementById('row_' + id);
+    if (tr) tr.remove();
+    if (document.querySelectorAll('#itemsBody tr').length === 0) {
+      addItemRow();
+    }
+    updateRowNumbers();
+    recalcTotals();
+  }
+
+  function updateRowNumbers() {
+    document.querySelectorAll('#itemsBody tr').forEach((tr, idx) => {
+      tr.querySelector('.sno').textContent = idx + 1;
+    });
+  }
+
+  // 2-Step Lookup: Party_Code (Parties) -> Publisher Name -> Filter Stock DB
+  function onPublisherCodeChange(id) {
+    const tr = document.getElementById('row_' + id);
+    const code = tr.querySelector('.pubCode').value.trim();
+    populateBooksForRow(id, code);
+  }
+
+  function populateBooksForRow(id, codeRaw) {
+    const dl = document.getElementById('booksList_' + id);
+    dl.innerHTML = '';
+    const code = (codeRaw || '').trim().toUpperCase();
+    if (!code) return;
+
+    const mappedPubName = partyCodeToName[code] || '';
+    const filtered = allStock.filter(s => {
+      const sCode = (s.publisherCode || '').toUpperCase();
+      const sPub = (s.publisherName || '').toUpperCase();
+      return (sCode && sCode === code) || (mappedPubName && sPub === mappedPubName);
+    });
+
+    filtered.forEach(s => {
+      const opt = document.createElement('option');
+      opt.value = s.bookName;
+      opt.label = `Class ${s.bookClass} | ₹${s.price} | Stock: ${s.currentQty}`;
+      dl.appendChild(opt);
+    });
+  }
+
+  function onBookNameChange(id) {
+    const tr = document.getElementById('row_' + id);
+    const code = tr.querySelector('.pubCode').value.trim().toUpperCase();
+    const bookVal = tr.querySelector('.bookName').value.trim().toUpperCase();
+    if (!bookVal) return;
+
+    const mappedPubName = partyCodeToName[code] || '';
+    const match = allStock.find(s => {
+      const bookOk = (s.bookName || '').toUpperCase() === bookVal;
+      if (!bookOk) return false;
+      if (!code) return true;
+      const sCode = (s.publisherCode || '').toUpperCase();
+      const sPub = (s.publisherName || '').toUpperCase();
+      return (sCode === code) || (mappedPubName && sPub === mappedPubName);
+    });
+
+    if (match) {
+      tr.querySelector('.bookClass').value = match.bookClass || '';
+      tr.querySelector('.price').value = match.price || 0;
+      recalcRow(id);
+    }
+  }
+
+  function recalcRow(id) {
+    const tr = document.getElementById('row_' + id);
+    if (!tr) return;
+    const qty = parseFloat(tr.querySelector('.qty').value) || 0;
+    const price = parseFloat(tr.querySelector('.price').value) || 0;
+    const discPct = parseFloat(tr.querySelector('.discPct').value) || 0;
+
+    const gross = qty * price;
+    const discAmt = gross * (discPct / 100);
+    const actualAmt = gross - discAmt;
+
+    tr.querySelector('.discAmt').value = discAmt.toFixed(2);
+    tr.querySelector('.actualAmt').value = actualAmt.toFixed(2);
+    recalcTotals();
+  }
+
+  function recalcTotals() {
+    let grossTotal = 0;
+    let discTotal = 0;
+    let grandTotal = 0;
+
+    document.querySelectorAll('#itemsBody tr').forEach(tr => {
+      const qty = parseFloat(tr.querySelector('.qty').value) || 0;
+      const price = parseFloat(tr.querySelector('.price').value) || 0;
+      const discAmt = parseFloat(tr.querySelector('.discAmt').value) || 0;
+      const actualAmt = parseFloat(tr.querySelector('.actualAmt').value) || 0;
+      grossTotal += (qty * price);
+      discTotal += discAmt;
+      grandTotal += actualAmt;
+    });
+
+    document.getElementById('grossTotalDisplay').textContent = '₹' + grossTotal.toFixed(2);
+    document.getElementById('discTotalDisplay').textContent = '₹' + discTotal.toFixed(2);
+    document.getElementById('grandTotalDisplay').textContent = '₹' + grandTotal.toFixed(2);
+    document.getElementById('amountInWords').textContent = numberToWordsINR(Math.round(grandTotal));
+  }
+
+function resetForm() {
+    document.getElementById('billNo').value = nextBillNo;
+    document.getElementById('billDate').value = todayIST || getLocalISTDate();
+    document.getElementById('customerName').value = '';
+    document.getElementById('remark').value = '';
+    document.getElementById('formModeTitle').textContent = 'Create New Bill';
+    document.getElementById('editBadge').style.display = 'none';
+    document.getElementById('saveBtn').textContent = 'Save Bill & Update Stock';
+
+    document.getElementById('itemsBody').innerHTML = '';
+    rowCounter = 0;
+    addItemRow();
+    recalcTotals();
+  }
+
+  async function handleSaveBill() {
+    const billNo = document.getElementById('billNo').value.trim();
+    const billDate = document.getElementById('billDate').value.trim();
+    const customerName = document.getElementById('customerName').value.trim();
+    const remark = document.getElementById('remark').value.trim();
+
+    if (!customerName) {
+      setStatus('Customer Name zaroori hai.', true);
+      return;
+    }
+
+    const items = [];
+    document.querySelectorAll('#itemsBody tr').forEach(tr => {
+      const itemName = tr.querySelector('.bookName').value.trim();
+      const qty = parseFloat(tr.querySelector('.qty').value) || 0;
+      if (!itemName || qty <= 0) return;
+
+      items.push({
+        publisherCode: tr.querySelector('.pubCode').value.trim(),
+        itemName: itemName,
+        bookClass: tr.querySelector('.bookClass').value.trim(),
+        qty: qty,
+        price: parseFloat(tr.querySelector('.price').value) || 0,
+        discountPct: parseFloat(tr.querySelector('.discPct').value) || 0
+      });
+    });
+
+    if (items.length === 0) {
+      setStatus('Kam se kam 1 book aur valid Qty add karo.', true);
+      return;
+    }
+
+    const btn = document.getElementById('saveBtn');
+    btn.disabled = true;
+    setStatus('Saving bill & syncing Stock...', false);
+
+    try {
+      const response = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'saveBill',
+          payload: { billNo, billDate, customerName, remark, items }
+        })
+      });
+      const res = await response.json();
+      if (res.error) throw new Error(res.error);
+
+      btn.disabled = false;
+      setStatus('Bill saved: ' + res.billNo, false);
+      loadInitData();
+    } catch (err) {
+      btn.disabled = false;
+      setStatus('Save error: ' + err.message, true);
+    }
+  }
+
+  function renderBillsTable() {
+    const tbody = document.getElementById('billsTableBody');
+    const q = (document.getElementById('billSearch').value || '').trim().toLowerCase();
+
+    const filtered = allBills.filter(b =>
+      b.billNo.toLowerCase().includes(q) ||
+      b.customerName.toLowerCase().includes(q) ||
+      b.billDate.toLowerCase().includes(q)
+    );
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#6b7280;">No bills found.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = filtered.map(b => `
+      <tr>
+        <td><strong>${escapeHtml(b.billNo)}</strong></td>
+        <td>${escapeHtml(b.billDate)}</td>
+        <td>${escapeHtml(b.customerName)}</td>
+        <td>${b.items.length} item(s)</td>
+        <td style="text-align:right;"><strong>₹${Number(b.grandTotal).toFixed(2)}</strong></td>
+        <td>${escapeHtml(b.remark || '-')}</td>
+        <td>
+          <button class="btn btn-primary btn-sm" onclick="printBill('${escapeHtml(b.billNo)}')">PDF</button>
+          <button class="btn btn-outline btn-sm" onclick="editBill('${escapeHtml(b.billNo)}')">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="handleDeleteBill('${escapeHtml(b.billNo)}')">Del</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function editBill(billNo) {
+    const bill = allBills.find(b => b.billNo === billNo);
+    if (!bill) return;
+
+    document.getElementById('billNo').value = bill.billNo;
+    document.getElementById('billDate').value = bill.billDate;
+    document.getElementById('customerName').value = bill.customerName;
+    document.getElementById('remark').value = bill.remark || '';
+    document.getElementById('formModeTitle').textContent = 'Edit Bill: ' + bill.billNo;
+    document.getElementById('editBadge').style.display = 'inline-block';
+    document.getElementById('saveBtn').textContent = 'Update Bill & Sync Stock';
+
+    document.getElementById('itemsBody').innerHTML = '';
+    rowCounter = 0;
+    bill.items.forEach(it => addItemRow(it));
+    recalcTotals();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  async function handleDeleteBill(billNo) {
+    if (!confirm(`Bill ${billNo} delete karna hai? Stock wapas restore ho jayega.`)) return;
+    setStatus('Deleting bill & restoring Stock...', false);
+
+    try {
+      const response = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'deleteBill', billNo: billNo })
+      });
+      const res = await response.json();
+      if (res.error) throw new Error(res.error);
+
+      setStatus('Bill deleted & Stock restored.', false);
+      loadInitData();
+    } catch (err) {
+      setStatus('Delete error: ' + err.message, true);
+    }
+  }
+
+function printBill(billNo) {
+    const bill = allBills.find(b => b.billNo === billNo);
+    if (!bill) return;
+
+    document.getElementById('pCustomer').textContent = bill.customerName;
+    document.getElementById('pBillNo').textContent = bill.billNo;
+    document.getElementById('pBillDate').textContent = bill.billDate;
+
+    const tbody = document.getElementById('pItemsBody');
+    tbody.innerHTML = bill.items.map((it, idx) => `
+      <tr>
+        <td style="text-align:center;">${idx + 1}</td>
+        <td>${escapeHtml(it.publisherCode)}</td>
+        <td>${escapeHtml(it.itemName)}</td>
+        <td>${escapeHtml(it.bookClass)}</td>
+        <td class="num">${it.qty}</td>
+        <td class="num">${Number(it.price).toFixed(2)}</td>
+        <td class="num">${Number(it.discountPct).toFixed(2)}%</td>
+        <td class="num">${Number(it.discountAmt).toFixed(2)}</td>
+        <td class="num">${Number(it.actualAmt).toFixed(2)}</td>
+      </tr>
+    `).join('');
+
+    const grand = Number(bill.grandTotal) || 0;
+    document.getElementById('pGrandTotal').textContent = grand.toFixed(2);
+    document.getElementById('pWords').textContent = numberToWordsINR(Math.round(grand));
+
+    const remarkWrap = document.getElementById('pRemarkWrap');
+    if (bill.remark) {
+      remarkWrap.style.display = 'block';
+      document.getElementById('pRemark').textContent = bill.remark;
+    } else {
+      remarkWrap.style.display = 'none';
+    }
+
+    window.print();
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+function numberToWordsINR(amount) {
+    const val = Math.floor(Math.abs(Number(amount) || 0));
+    if (val === 0) return 'Zero Rupees Only';
+
+    const units = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
+    const teens = ['Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+    const tensList = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+
+    function twoDigitText(n) {
+      if (n === 0) return '';
+      if (n < 10) return units[n];
+      if (n < 20) return teens[n - 10];
+      const t = Math.floor(n / 10);
+      const u = n % 10;
+      return tensList[t] + (u ? ' ' + units[u] : '');
+    }
+
+    let rem = val;
+    const parts = [];
+
+    const crore = Math.floor(rem / 10000000);
+    rem %= 10000000;
+    if (crore) parts.push((crore > 99 ? numberToWordsINR(crore).replace(' Rupees Only', '') : twoDigitText(crore)) + ' Crore');
+
+    const lakh = Math.floor(rem / 100000);
+    rem %= 100000;
+    if (lakh) parts.push(twoDigitText(lakh) + ' Lakh');
+
+    const thousand = Math.floor(rem / 1000);
+    rem %= 1000;
+    if (thousand) parts.push(twoDigitText(thousand) + ' Thousand');
+
+    const hundred = Math.floor(rem / 100);
+    rem %= 100;
+    if (hundred) parts.push(units[hundred] + ' Hundred');
+
+    if (rem) parts.push(twoDigitText(rem));
+
+    return parts.join(' ').trim() + ' Rupees Only';
+  }
+</script>
+</body>
+</html>
