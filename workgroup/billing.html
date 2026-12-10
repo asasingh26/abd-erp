@@ -288,19 +288,27 @@
 <!-- PRINT / PDF LETTERHEAD LAYOUT -->
 <div id="printArea">
   <div class="lh-header">
-    <h1>ADHIKARI BOOK DEPOT</h1>
-    <p>Radhapuram, Gooba Garden, Kalyanpur, Kanpur (U.P.)</p>
-    <p><strong>INVOICE / CASH MEMO</strong></p>
-  </div>
-  <div class="lh-meta">
-    <div>
-      <strong>Customer:</strong> <span id="pCustomer"></span>
+      <div class="lh-title">ADHIKARI BOOK DEPOT</div>
+      <div class="lh-sub">DEAL IN : ICSE, CBSE &amp; U.P. BOARD, ENGLISH MEDIUM SCHOOL BOOKS</div>
+      <div class="lh-addr">Araji No 90, Plot No 13, Radhapuram, Gooba Garden, Kalyanpur, Kanpur - 208017</div>
+      <div class="lh-contact">Phone: +91 9839704638 | Email: adhikaribookdepot@gmail.com | PAN: DSGPS8248B</div>
+      <div style="margin-top:6px; font-size:13px; font-weight:800; color:#1e1b4b; letter-spacing:1px;">INVOICE / CASH MEMO</div>
     </div>
-    <div style="text-align:right;">
-      <div><strong>Bill No:</strong> <span id="pBillNo"></span></div>
-      <div><strong>Date:</strong> <span id="pBillDate"></span></div>
+    <div class="lh-divider"></div>
+
+    <div class="lh-meta" style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:14px; font-size:12px; line-height:1.5;">
+      <div style="max-width:62%;">
+        <div style="font-weight:700; color:#111827;">To,</div>
+        <div style="font-weight:700; font-size:13.5px; color:#111827;">M/s <span id="pCustomer"></span></div>
+        <div id="pCustAddress" style="color:#374151;"></div>
+        <div id="pCustPhone" style="color:#374151;"></div>
+        <div id="pCustEmail" style="color:#374151;"></div>
+      </div>
+      <div style="text-align:right;">
+        <div><strong>Bill No:</strong> <span id="pBillNo"></span></div>
+        <div><strong>Bill Date:</strong> <span id="pBillDate"></span></div>
+      </div>
     </div>
-  </div>
   <table class="lh-table">
     <thead>
       <tr>
