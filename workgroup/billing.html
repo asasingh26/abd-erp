@@ -753,6 +753,12 @@ function printBill(billNo) {
     document.getElementById('pCustomer').textContent = bill.customerName;
     document.getElementById('pBillNo').textContent = bill.billNo;
     document.getElementById('pBillDate').textContent = bill.billDate;
+    const matchedParty = allParties.find(p =>
+      p.name && p.name.trim().toUpperCase() === String(bill.customerName || '').trim().toUpperCase()
+    );
+    document.getElementById('pCustAddress').textContent = (matchedParty && matchedParty.address) ? 'Address: ' + matchedParty.address : '';
+    document.getElementById('pCustPhone').textContent   = (matchedParty && matchedParty.phone)   ? 'Phone: ' + matchedParty.phone     : '';
+    document.getElementById('pCustEmail').textContent   = (matchedParty && matchedParty.email)   ? 'Email: ' + matchedParty.email     : '';
 
     const tbody = document.getElementById('pItemsBody');
     tbody.innerHTML = bill.items.map((it, idx) => `
